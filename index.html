@@ -1,74 +1,85 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kashyap Exam Paper Creator - Web Version</title>
-    
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-    
+
     <style>
-        :root { --primary: #2c3e50; --accent: #3498db; --success: #27ae60; --gold: #f39c12; }
+        :root { --primary: #2c3e50; --accent: #3498db; --success: #27ae60; --gold: #f39c12; --purple: #8e44ad; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        
+
         .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 95%; max-width: 900px; }
         h2 { color: var(--primary); text-align: center; margin-bottom: 20px; border-bottom: 3px solid var(--gold); padding-bottom: 10px; text-transform: uppercase; }
 
         /* Header Form Styling */
         .header-config { background: #f9f9f9; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #ddd; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
         .full-width { grid-column: 1 / -1; }
-        
+
         /* Question Form Grid */
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; padding: 20px; background: #fff; border: 1px solid #eee; border-radius: 10px; box-shadow: inset 0 0 10px rgba(0,0,0,0.02); }
 
         label { font-weight: 600; color: #555; margin-bottom: 5px; display: block; font-size: 14px; }
         input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; transition: 0.3s; }
         input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
-        
+
         .option-input { border-left: 4px solid var(--accent); }
 
-        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
-        button { padding: 14px 25px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; color: white; display: flex; align-items: center; gap: 8px; font-size: 15px; }
+        .btn-group { display: flex; gap: 12px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+        button, .file-label { padding: 12px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; color: white; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; text-decoration: none; }
         .btn-add { background: var(--accent); }
         .btn-pdf { background: var(--success); }
+        .btn-key { background: var(--purple); }
         .btn-reset { background: #e74c3c; }
-        button:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+        .btn-json { background: #34495e; }
+        button:hover, .file-label:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
 
-        /* Preview Table */
+        /* Preview Table & Stats Header */
         .preview-section { width: 95%; max-width: 900px; margin-top: 30px; background: white; border-radius: 10px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .stats-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; background: #eef2f7; padding: 12px 18px; border-radius: 8px; margin-top: 10px; border-left: 4px solid var(--accent); font-weight: 600; color: var(--primary); }
+        .stats-badge { background: var(--primary); color: white; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: normal; margin-left: 6px; }
+
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
         th { background: var(--primary); color: white; }
         tr:nth-child(even) { background-color: #f9f9f9; }
-        .delete-btn { color: #e74c3c; cursor: pointer; font-weight: bold; text-align: center; font-size: 18px; width: 50px; }
+        .action-btns { display: flex; gap: 6px; justify-content: center; align-items: center; }
+        .action-btn { cursor: pointer; padding: 5px 8px; border-radius: 4px; font-size: 14px; background: #eee; border: 1px solid #ccc; user-select: none; }
+        .action-btn:hover { background: #ddd; }
+        .delete-btn { color: #e74c3c; background: #fde8e8; border-color: #f5c6c6; }
+        .delete-btn:hover { background: #f8d7da; }
+        .edit-btn { color: #2980b9; background: #ebf5fb; border-color: #aed6f1; }
+        .edit-btn:hover { background: #d4efdf; }
     </style>
 </head>
 <body>
 
     <div class="container">
         <h2>📝 EXAM PAPER GENERATOR</h2>
-        
+
         <div class="header-config">
             <div class="full-width">
                 <label>School / Academy Name:</label>
-                <input type="text" id="schoolName" placeholder="e.g. KASHYAP DIGITAL ACADEMY" style="font-weight: bold; border-left: 4px solid var(--gold);">
+                <input type="text" id="schoolName" placeholder="e.g. KASHYAP DIGITAL ACADEMY" style="font-weight: bold; border-left: 4px solid var(--gold);" oninput="saveHeaderConfig()">
             </div>
             <div>
                 <label>Subject Name:</label>
-                <input type="text" id="subject" placeholder="e.g. Mathematics">
+                <input type="text" id="subject" placeholder="e.g. Mathematics" oninput="saveHeaderConfig()">
             </div>
             <div>
                 <label>Class:</label>
-                <input type="text" id="classSelect" placeholder="e.g. 10th">
+                <input type="text" id="classSelect" placeholder="e.g. 10th" oninput="saveHeaderConfig()">
             </div>
             <div>
                 <label>Time Limit:</label>
-                <input type="text" id="timeLimit" placeholder="e.g. 2 Hours">
+                <input type="text" id="timeLimit" placeholder="e.g. 2 Hours" oninput="saveHeaderConfig()">
             </div>
             <div>
                 <label>Total Marks:</label>
-                <input type="number" id="totalMarks" placeholder="e.g. 100">
+                <input type="number" id="totalMarks" placeholder="e.g. 100" oninput="saveHeaderConfig(); updateUI();">
             </div>
         </div>
 
@@ -77,34 +88,46 @@
                 <label>Question:</label>
                 <input type="text" id="ques" placeholder="Type your MCQ question here...">
             </div>
-            
+
             <div><label>Option A:</label><input type="text" id="optA" class="option-input"></div>
             <div><label>Option B:</label><input type="text" id="optB" class="option-input"></div>
-            <div><label>Option C:</label><input type="text" id="optC" class="option-input"></div>
-            <div><label>Option D:</label><input type="text" id="optD" class="option-input"></div>
+            <div><label>Option C (Optional):</label><input type="text" id="optC" class="option-input"></div>
+            <div><label>Option D (Optional):</label><input type="text" id="optD" class="option-input"></div>
 
             <div class="full-width">
-                <label>Correct Answer (For Preview):</label>
+                <label>Correct Answer (For Preview & Key):</label>
                 <input type="text" id="correct" placeholder="e.g. Option A">
             </div>
         </div>
 
         <div class="btn-group">
-            <button class="btn-add" onclick="saveToData()">➕ ADD QUESTION</button>
-            <button class="btn-pdf" onclick="exportPDF()">📄 DOWNLOAD A4 PDF</button>
+            <button class="btn-add" id="btnAdd" onclick="saveToData()">➕ ADD QUESTION</button>
+            <button class="btn-pdf" onclick="exportPDF()">📄 EXPORT QUESTION PAPER (PDF)</button>
+            <button class="btn-key" onclick="exportAnswerKeyPDF()">🔑 EXPORT ANSWER KEY (PDF)</button>
+            <button class="btn-json" onclick="exportJSON()">💾 BACKUP (JSON)</button>
+            <label class="btn-json file-label" style="margin:0;">
+                📥 RESTORE (JSON)
+                <input type="file" id="jsonFileInput" accept=".json" style="display:none;" onchange="importJSON(event)">
+            </label>
             <button class="btn-reset" onclick="clearAll()">🔄 RESET DATA</button>
         </div>
     </div>
 
     <div class="preview-section">
         <h3>Preview List:</h3>
+
+        <div class="stats-bar" id="statsBar">
+            <div>Total Questions: <span class="stats-badge" id="totalQuesCount">0</span></div>
+            <div>Marks / Question: <span class="stats-badge" id="marksPerQues">N/A</span></div>
+        </div>
+
         <table id="previewTable">
             <thead>
                 <tr>
-                    <th>No.</th>
+                    <th style="width: 50px;">No.</th>
                     <th>Question & Options</th>
-                    <th>Correct Ans</th>
-                    <th>Action</th>
+                    <th style="width: 140px;">Correct Ans</th>
+                    <th style="width: 130px; text-align: center;">Actions</th>
                 </tr>
             </thead>
             <tbody id="tableBody"></tbody>
@@ -112,72 +135,254 @@
     </div>
 
     <script>
-        // Load data from LocalStorage on startup
+        // Data State
         let quizData = JSON.parse(localStorage.getItem('kashyapWebExamData')) || [];
+        let editIndex = null;
 
-        window.onload = updateUI;
+        // On Load initialization
+        window.onload = function() {
+            loadHeaderConfig();
+            updateUI();
+        };
+
+        // Utility: HTML Sanitization
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Header LocalStorage Management
+        function saveHeaderConfig() {
+            const headerConfig = {
+                schoolName: document.getElementById('schoolName').value,
+                subject: document.getElementById('subject').value,
+                classSelect: document.getElementById('classSelect').value,
+                timeLimit: document.getElementById('timeLimit').value,
+                totalMarks: document.getElementById('totalMarks').value
+            };
+            localStorage.setItem('kashyapWebExamHeader', JSON.stringify(headerConfig));
+        }
+
+        function loadHeaderConfig() {
+            const savedHeader = JSON.parse(localStorage.getItem('kashyapWebExamHeader'));
+            if (savedHeader) {
+                if (savedHeader.schoolName !== undefined) document.getElementById('schoolName').value = savedHeader.schoolName;
+                if (savedHeader.subject !== undefined) document.getElementById('subject').value = savedHeader.subject;
+                if (savedHeader.classSelect !== undefined) document.getElementById('classSelect').value = savedHeader.classSelect;
+                if (savedHeader.timeLimit !== undefined) document.getElementById('timeLimit').value = savedHeader.timeLimit;
+                if (savedHeader.totalMarks !== undefined) document.getElementById('totalMarks').value = savedHeader.totalMarks;
+            }
+        }
 
         function saveToData() {
             const item = {
-                q: document.getElementById('ques').value,
-                a: document.getElementById('optA').value,
-                b: document.getElementById('optB').value,
-                c: document.getElementById('optC').value,
-                d: document.getElementById('optD').value,
-                ans: document.getElementById('correct').value
+                q: document.getElementById('ques').value.trim(),
+                a: document.getElementById('optA').value.trim(),
+                b: document.getElementById('optB').value.trim(),
+                c: document.getElementById('optC').value.trim(),
+                d: document.getElementById('optD').value.trim(),
+                ans: document.getElementById('correct').value.trim()
             };
 
-            if (!item.q || !item.a || !item.b) return alert("Sawaal aur kam se kam 2 options zaruri hain!");
+            if (!item.q || !item.a || !item.b) {
+                return alert("Sawaal aur kam se kam 2 options (Option A & Option B) zaruri hain!");
+            }
 
-            quizData.push(item);
+            if (editIndex !== null) {
+                quizData[editIndex] = item;
+                editIndex = null;
+                document.getElementById('btnAdd').innerHTML = "➕ ADD QUESTION";
+            } else {
+                quizData.push(item);
+            }
+
             localStorage.setItem('kashyapWebExamData', JSON.stringify(quizData));
-            
-            // Only clear question inputs
+
+            // Clear inputs
+            clearQuestionForm();
+            updateUI();
+        }
+
+        function clearQuestionForm() {
             document.getElementById('ques').value = '';
             document.getElementById('optA').value = '';
             document.getElementById('optB').value = '';
             document.getElementById('optC').value = '';
             document.getElementById('optD').value = '';
             document.getElementById('correct').value = '';
-            
+            editIndex = null;
+            document.getElementById('btnAdd').innerHTML = "➕ ADD QUESTION";
+        }
+
+        function editItem(index) {
+            editIndex = index;
+            const item = quizData[index];
+            document.getElementById('ques').value = item.q || '';
+            document.getElementById('optA').value = item.a || '';
+            document.getElementById('optB').value = item.b || '';
+            document.getElementById('optC').value = item.c || '';
+            document.getElementById('optD').value = item.d || '';
+            document.getElementById('correct').value = item.ans || '';
+
+            document.getElementById('btnAdd').innerHTML = "💾 UPDATE QUESTION";
+            window.scrollTo({ top: document.querySelector('.form-grid').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        function moveItem(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= quizData.length) return;
+
+            const temp = quizData[index];
+            quizData[index] = quizData[targetIndex];
+            quizData[targetIndex] = temp;
+
+            localStorage.setItem('kashyapWebExamData', JSON.stringify(quizData));
             updateUI();
+        }
+
+        function removeItem(index) {
+            if (confirm("Kya aap is sawaal ko hatana chahte hain?")) {
+                quizData.splice(index, 1);
+                if (editIndex === index) {
+                    clearQuestionForm();
+                } else if (editIndex !== null && editIndex > index) {
+                    editIndex--;
+                }
+                localStorage.setItem('kashyapWebExamData', JSON.stringify(quizData));
+                updateUI();
+            }
+        }
+
+        function clearAll() {
+            if (confirm("Kya aap saara data (Sawaal aur Header Settings) delete karna chahte hain?")) {
+                quizData = [];
+                localStorage.removeItem('kashyapWebExamData');
+                localStorage.removeItem('kashyapWebExamHeader');
+
+                document.getElementById('schoolName').value = '';
+                document.getElementById('subject').value = '';
+                document.getElementById('classSelect').value = '';
+                document.getElementById('timeLimit').value = '';
+                document.getElementById('totalMarks').value = '';
+
+                clearQuestionForm();
+                updateUI();
+            }
         }
 
         function updateUI() {
             const body = document.getElementById('tableBody');
             body.innerHTML = '';
+
             quizData.forEach((data, index) => {
+                let optionsText = `A: ${escapeHTML(data.a)} | B: ${escapeHTML(data.b)}`;
+                if (data.c) optionsText += ` | C: ${escapeHTML(data.c)}`;
+                if (data.d) optionsText += ` | D: ${escapeHTML(data.d)}`;
+
                 body.innerHTML += `
                     <tr>
                         <td>${index + 1}</td>
                         <td>
-                            <strong>${data.q}</strong><br>
-                            <small style="color:#666">A: ${data.a} | B: ${data.b} | C: ${data.c} | D: ${data.d}</small>
+                            <strong>${escapeHTML(data.q)}</strong><br>
+                            <small style="color:#666">${optionsText}</small>
                         </td>
-                        <td style="color:var(--success); font-weight:bold">${data.ans}</td>
-                        <td class="delete-btn" onclick="removeItem(${index})">✖</td>
+                        <td style="color:var(--success); font-weight:bold">${escapeHTML(data.ans)}</td>
+                        <td>
+                            <div class="action-btns">
+                                <span class="action-btn" onclick="moveItem(${index}, -1)" title="Move Up">⬆️</span>
+                                <span class="action-btn" onclick="moveItem(${index}, 1)" title="Move Down">⬇️</span>
+                                <span class="action-btn edit-btn" onclick="editItem(${index})" title="Edit">✏️</span>
+                                <span class="action-btn delete-btn" onclick="removeItem(${index})" title="Delete">✖</span>
+                            </div>
+                        </td>
                     </tr>
                 `;
             });
-        }
 
-        function removeItem(index) {
-            quizData.splice(index, 1);
-            localStorage.setItem('kashyapWebExamData', JSON.stringify(quizData));
-            updateUI();
-        }
+            // Update Stats Bar
+            const totalQ = quizData.length;
+            document.getElementById('totalQuesCount').innerText = totalQ;
 
-        function clearAll() {
-            if(confirm("Kya aap saara data delete karna chahte hain?")) {
-                quizData = [];
-                localStorage.removeItem('kashyapWebExamData');
-                updateUI();
+            const totalM = parseFloat(document.getElementById('totalMarks').value);
+            if (!isNaN(totalM) && totalM > 0 && totalQ > 0) {
+                const perQ = (totalM / totalQ).toFixed(2);
+                document.getElementById('marksPerQues').innerText = perQ;
+            } else {
+                document.getElementById('marksPerQues').innerText = "N/A";
             }
         }
 
+        // Export & Import JSON
+        function exportJSON() {
+            if (quizData.length === 0) return alert("Pehle sawaal add karein!");
+
+            const headerConfig = {
+                schoolName: document.getElementById('schoolName').value,
+                subject: document.getElementById('subject').value,
+                classSelect: document.getElementById('classSelect').value,
+                timeLimit: document.getElementById('timeLimit').value,
+                totalMarks: document.getElementById('totalMarks').value
+            };
+
+            const fullData = {
+                header: headerConfig,
+                questions: quizData
+            };
+
+            const blob = new Blob([JSON.stringify(fullData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const sub = headerConfig.subject || "Exam";
+            a.href = url;
+            a.download = `${sub}_Exam_Paper_Backup.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.questions && Array.isArray(parsed.questions)) {
+                        quizData = parsed.questions;
+                        localStorage.setItem('kashyapWebExamData', JSON.stringify(quizData));
+
+                        if (parsed.header) {
+                            localStorage.setItem('kashyapWebExamHeader', JSON.stringify(parsed.header));
+                            loadHeaderConfig();
+                        }
+
+                        updateUI();
+                        alert("Data saphalta purvak import ho gaya!");
+                    } else if (Array.isArray(parsed)) {
+                        quizData = parsed;
+                        localStorage.setItem('kashyapWebExamData', JSON.stringify(quizData));
+                        updateUI();
+                        alert("Questions import ho gaye!");
+                    } else {
+                        alert("Amaniya JSON format!");
+                    }
+                } catch (err) {
+                    alert("JSON file padhne me truti: " + err.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Reset file input
+        }
+
+        // Export PDF
         function exportPDF() {
-            if(quizData.length === 0) return alert("Pehle sawaal add karein!");
-            
+            if (quizData.length === 0) return alert("Pehle sawaal add karein!");
+
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('p', 'mm', 'a4');
 
@@ -189,40 +394,133 @@
             const marks = document.getElementById('totalMarks').value || "N/A";
 
             // PDF DESIGN (A4 Layout)
-            doc.setFontSize(22);
+            doc.setFontSize(20);
             doc.setFont("helvetica", "bold");
-            doc.text(school.toUpperCase(), 105, 18, { align: 'center' }); // School Name Center me
-            
+            const schoolLines = doc.splitTextToSize(school.toUpperCase(), 170);
+            doc.text(schoolLines, 105, 18, { align: 'center' });
+
+            let headerY = 18 + (schoolLines.length * 7);
             doc.setFontSize(11);
             doc.setFont("helvetica", "normal");
-            doc.text(`Subject: ${sub}`, 20, 30);
-            doc.text(`Class: ${cls}`, 105, 30, { align: 'center' });
-            doc.text(`Total Marks: ${marks}`, 190, 30, { align: 'right' });
-            doc.text(`Time: ${time}`, 190, 36, { align: 'right' });
-            
+            doc.text(`Subject: ${sub}`, 20, headerY);
+            doc.text(`Class: ${cls}`, 105, headerY, { align: 'center' });
+            doc.text(`Total Marks: ${marks}`, 190, headerY, { align: 'right' });
+            doc.text(`Time: ${time}`, 190, headerY + 6, { align: 'right' });
+
+            let lineY = headerY + 12;
             doc.setLineWidth(0.5);
-            doc.line(15, 40, 195, 40);
+            doc.line(15, lineY, 195, lineY);
 
             // Questions Logic
-            let yPos = 55;
+            let yPos = lineY + 12;
+            const pageMarginBottom = 280;
+
             quizData.forEach((item, i) => {
-                if (yPos > 270) { doc.addPage(); yPos = 20; }
-                
                 doc.setFont("helvetica", "bold");
-                doc.text(`${i+1}. ${item.q}`, 20, yPos);
-                
+                const questionText = `${i + 1}. ${item.q}`;
+                const qLines = doc.splitTextToSize(questionText, 170);
+
                 doc.setFont("helvetica", "normal");
-                yPos += 8;
-                doc.text(`(A) ${item.a}`, 25, yPos);
-                doc.text(`(B) ${item.b}`, 110, yPos);
-                yPos += 8;
-                doc.text(`(C) ${item.c}`, 25, yPos);
-                doc.text(`(D) ${item.d}`, 110, yPos);
-                
-                yPos += 15; // Space between questions
+                const optALines = doc.splitTextToSize(`(A) ${item.a}`, 80);
+                const optBLines = doc.splitTextToSize(`(B) ${item.b}`, 80);
+
+                const hasOptC = Boolean(item.c && item.c.trim());
+                const hasOptD = Boolean(item.d && item.d.trim());
+
+                const optCLines = hasOptC ? doc.splitTextToSize(`(C) ${item.c}`, 80) : [];
+                const optDLines = hasOptD ? doc.splitTextToSize(`(D) ${item.d}`, 80) : [];
+
+                // Calculate total height needed for this question block
+                const row1OptHeight = Math.max(optALines.length, optBLines.length) * 5;
+                let row2OptHeight = 0;
+                if (hasOptC || hasOptD) {
+                    row2OptHeight = Math.max(optCLines.length || 1, optDLines.length || 1) * 5;
+                }
+
+                const questionBlockHeight = (qLines.length * 6) + row1OptHeight + row2OptHeight + 8;
+
+                // Check page break
+                if (yPos + questionBlockHeight > pageMarginBottom) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+
+                // Render Question
+                doc.setFont("helvetica", "bold");
+                doc.text(qLines, 20, yPos);
+                yPos += (qLines.length * 6) + 2;
+
+                // Render Options Row 1 (A and B)
+                doc.setFont("helvetica", "normal");
+                doc.text(optALines, 25, yPos);
+                doc.text(optBLines, 110, yPos);
+                yPos += row1OptHeight + 2;
+
+                // Render Options Row 2 (C and D if available)
+                if (hasOptC || hasOptD) {
+                    if (hasOptC) doc.text(optCLines, 25, yPos);
+                    if (hasOptD) doc.text(optDLines, 110, yPos);
+                    yPos += row2OptHeight + 2;
+                }
+
+                yPos += 6; // Space between questions
             });
 
             doc.save(`${sub}_Exam_Paper.pdf`);
+        }
+
+        // Export Answer Key PDF
+        function exportAnswerKeyPDF() {
+            if (quizData.length === 0) return alert("Pehle sawaal add karein!");
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+
+            const school = document.getElementById('schoolName').value || "EXAMINATION PAPER";
+            const sub = document.getElementById('subject').value || "General";
+            const cls = document.getElementById('classSelect').value || "N/A";
+
+            doc.setFontSize(20);
+            doc.setFont("helvetica", "bold");
+            const schoolLines = doc.splitTextToSize(school.toUpperCase(), 170);
+            doc.text(schoolLines, 105, 18, { align: 'center' });
+
+            let headerY = 18 + (schoolLines.length * 7);
+            doc.setFontSize(14);
+            doc.text(`ANSWER KEY - ${sub.toUpperCase()}`, 105, headerY, { align: 'center' });
+
+            headerY += 8;
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Class: ${cls}`, 20, headerY);
+            doc.text(`Total Questions: ${quizData.length}`, 190, headerY, { align: 'right' });
+
+            headerY += 6;
+            doc.setLineWidth(0.5);
+            doc.line(15, headerY, 195, headerY);
+
+            // Answer Key Table using AutoTable
+            const tableData = quizData.map((item, index) => [
+                index + 1,
+                item.q,
+                item.ans || "N/A"
+            ]);
+
+            doc.autoTable({
+                startY: headerY + 8,
+                head: [['Q.No.', 'Question', 'Correct Answer']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: { fillColor: [44, 62, 80], textColor: [255, 255, 255], fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 20, halign: 'center' },
+                    1: { cellWidth: 120 },
+                    2: { cellWidth: 40, fontStyle: 'bold', textColor: [39, 174, 96] }
+                },
+                styles: { fontSize: 10, cellPadding: 3 }
+            });
+
+            doc.save(`${sub}_Answer_Key.pdf`);
         }
     </script>
 </body>
